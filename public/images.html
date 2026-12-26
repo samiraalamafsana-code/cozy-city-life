@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Picture checklist</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}body{margin:0;background:#F6EEE6;color:#2A1D18;font:16px/1.5 Rubik,system-ui,sans-serif}main{max-width:760px;margin:auto;padding:28px 16px 60px}
+h1{font-size:32px;line-height:1.1;margin:0 0 8px}h2{font-size:21px;margin:30px 0 8px}p{margin:0 0 10px}
+article{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;margin-bottom:8px;border-radius:16px;background:#fff}
+.pic{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;background:#E9DCCF;font-size:13px;color:#6A554C;object-fit:cover}img.pic{object-fit:contain}
+b{overflow-wrap:anywhere}small{display:block;font-size:14px;color:#6A554C}.ok{color:#24733F}button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#4A2F21;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+</style></head><body><main><h1>Picture checklist</h1><p id="sum"></p><p>Name each picture exactly as shown and put it in <b>public/images</b>. Press Copy to get a description you can paste into any AI image maker. Refresh the game and the picture appears.</p><div id="list"></div></main>
+<script src="config.js"></script><script src="game.js"></script><script src="images.js"></script>
+<script>{
+const list = document.getElementById('list'), have = s => picture(s.name), must = SLOTS.filter(s => s.must);
+document.getElementById('sum').textContent = `${must.filter(have).length} of ${must.length} main pictures added, ${SLOTS.filter(s => !s.must && have(s)).length} of ${SLOTS.length - must.length} extras.`;
+let group = '', shown = null;
+for (const s of SLOTS.slice().sort((a, b) => b.must - a.must)) {
+  if (shown !== s.must) { shown = s.must; const h = document.createElement('h1'); h.style.marginTop = '36px'; h.textContent = s.must ? 'Start with these' : 'Nice extras for later'; list.append(h); group = ''; }
+  if (group !== s.group) { group = s.group; const h = document.createElement('h2'); h.textContent = group; list.append(h); }
+  const a = document.createElement('article'), url = have(s);
+  a.innerHTML = `${url ? `<img class="pic" src="${url}" alt="">` : '<span class="pic">Empty</span>'}<div><b>${s.file}</b><small>${s.title}${url ? ', <span class="ok">added</span>' : ''}</small></div><button>Copy</button>`;
+  a.querySelector('button').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText(s.prompt); b.textContent = 'Copied'; } catch (x) { const m = document.createElement('small'); m.style.gridColumn = '1/-1'; m.textContent = s.prompt; a.append(m); } setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
+  list.append(a);
+}}</script></body></html>

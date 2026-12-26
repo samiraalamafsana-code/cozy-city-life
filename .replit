@@ -1,0 +1,13 @@
+run = "npm start"
+entrypoint = "server/index.js"
+modules = ["nodejs-22"]
+hidden = ["node_modules", ".config"]
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[deployment]
+run = ["npm", "start"]
+build = ["npm", "install"]
+deploymentTarget = "autoscale"
